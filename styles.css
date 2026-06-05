@@ -175,7 +175,7 @@ button { font-family: inherit; cursor: pointer; }
 .nav-icon:hover { color: var(--ink); background: var(--surface-2); border-color: var(--hairline-2); }
 [data-theme="dark"] .nav-icon { color: #8093A8; background: rgba(255,255,255,.03); border-color: rgba(255,255,255,.08); }
 [data-theme="dark"] .nav-icon:hover { color: #E6EEF7; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.14); }
-.nav-textlink { font-size: 14.5px; font-weight: 500; color: var(--ink-2); }
+.nav-textlink { font-size: 14.5px; font-weight: 500; color: var(--ink-2); padding: 8px 13px; border-radius: 9px; transition: color .15s, background .15s; }
 
 /* ===== Header stays LIGHT/WHITE in every theme ===== */
 .nav, [data-theme="dark"] .nav {
@@ -190,10 +190,10 @@ button { font-family: inherit; cursor: pointer; }
 [data-theme="dark"] .nav-links a:hover { color: #0B1F3A; background: rgba(11,31,58,.05); }
 [data-theme="dark"] .nav-links a.active { color: #0B1F3A; }
 [data-theme="dark"] .nav-textlink { color: #44566B; }
-[data-theme="dark"] .nav-textlink:hover { color: #0B1F3A; }
+[data-theme="dark"] .nav-textlink:hover { color: var(--solar-deep); background: rgba(245,184,28,.10); }
 [data-theme="dark"] .nav-icon { color: #6E7E90; background: #fff; border-color: rgba(11,31,58,.12); }
 [data-theme="dark"] .nav-icon:hover { color: #0B1F3A; background: #F2F0EB; border-color: rgba(11,31,58,.18); }
-.nav-textlink:hover { color: var(--ink); }
+.nav-textlink:hover { color: var(--solar); background: rgba(245,184,28,.08); }
 @media (max-width: 960px){ .nav-links, .nav-textlink { display: none; } }
 
 /* logo mark */

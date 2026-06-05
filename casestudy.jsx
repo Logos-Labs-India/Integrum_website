@@ -478,6 +478,27 @@ function Contact({ nav }) {
   const reasons = ["I'm a C&I buyer","Investor / analyst","OEM / supplier","Talent / careers","Media / press","ESG / sustainability"];
   const [reason, setReason] = useState(reasons[0]);
   const [sent, setSent] = useState(false);
+  const [form, setForm] = useState({ name:"", company:"", email:"", phone:"", message:"" });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState(null);
+  const set = (k) => (e) => { setForm(f=>({ ...f, [k]: e.target.value })); setErrors(er=>({ ...er, [k]:null })); setStatus(null); };
+
+  const validate = () => {
+    const e = {};
+    if (!isFilled(form.name))    e.name    = "Please enter your name.";
+    if (!isFilled(form.company)) e.company = "Please enter your company.";
+    if (!isEmail(form.email))    e.email   = "Enter a valid email address.";
+    if (!isPhone(form.phone))    e.phone   = "Enter a valid phone number (10–13 digits).";
+    return e;
+  };
+
+  const submit = () => {
+    const e = validate();
+    setErrors(e);
+    if (Object.keys(e).length) { setStatus({ type:"error", msg:"Please fix the highlighted fields and try again." }); return; }
+    setSent(true);
+  };
+
   return (
     <div className="page-fade lane-accent" style={{ "--p-color":"#F2664B", "--accent":"#F2664B", "--accent-deep":"#D24E36", "--accent-soft":"#FCE4DD" }}>
       <section className="page-hero">
@@ -508,14 +529,36 @@ function Contact({ nav }) {
                   <div style={{ display:"flex", flexWrap:"wrap", gap:8, marginTop:16 }}>
                     {reasons.map(r=>(<button key={r} className={`itab ${reason===r?"active":""}`} onClick={()=>setReason(r)} style={ reason===r?{ background:"var(--p-color)", borderColor:"var(--p-color)" }:null }>{r}</button>))}
                   </div>
-                  <div style={{ marginTop:20, display:"grid", gridTemplateColumns:"1fr 1fr", gap:14 }}>
-                    <div className="field-l"><label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Name</label><input className="login-input" style={inputStyle}/></div>
-                    <div className="field-l"><label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Company</label><input style={inputStyle}/></div>
-                    <div className="field-l"><label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Work email</label><input style={inputStyle}/></div>
-                    <div className="field-l"><label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Phone</label><input className="num" style={inputStyle}/></div>
+                  {status && <div className={`form-alert ${status.type}`} style={{ marginTop:16 }}>{status.type==="error" ? I.x({width:15,height:15}) : I.check({width:16,height:16})}<span>{status.msg}</span></div>}
+                  <div style={{ marginTop:16, display:"grid", gridTemplateColumns:"1fr 1fr", gap:14 }} className="contact-fields">
+                    <div className="field-l">
+                      <label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Name *</label>
+                      <input value={form.name} onChange={set("name")} style={{ ...inputStyle, borderColor: errors.name?"#C73E20":"var(--hairline-2)" }} placeholder="Your name"/>
+                      {errors.name && <span className="field-err">{errors.name}</span>}
+                    </div>
+                    <div className="field-l">
+                      <label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Company *</label>
+                      <input value={form.company} onChange={set("company")} style={{ ...inputStyle, borderColor: errors.company?"#C73E20":"var(--hairline-2)" }} placeholder="Your company"/>
+                      {errors.company && <span className="field-err">{errors.company}</span>}
+                    </div>
+                    <div className="field-l">
+                      <label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Work email *</label>
+                      <input type="email" value={form.email} onChange={set("email")} style={{ ...inputStyle, borderColor: errors.email?"#C73E20":"var(--hairline-2)" }} placeholder="you@yourplant.com"/>
+                      {errors.email && <span className="field-err">{errors.email}</span>}
+                    </div>
+                    <div className="field-l">
+                      <label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>Phone *</label>
+                      <input type="tel" value={form.phone} onChange={set("phone")} style={{ ...inputStyle, borderColor: errors.phone?"#C73E20":"var(--hairline-2)" }} placeholder="+91 98765 43210"/>
+                      {errors.phone && <span className="field-err">{errors.phone}</span>}
+                    </div>
                   </div>
-                  <div className="field-l" style={{ marginTop:14 }}><label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>How can we help?</label><textarea rows="3" style={{ ...inputStyle, resize:"vertical" }}></textarea></div>
-                  <button className="btn btn-primary" style={{ width:"100%", marginTop:18, background:"var(--p-color)", color:"#fff", boxShadow:"none" }} onClick={()=>setSent(true)}>{reason==="Investor / analyst" ? "Request the investor deck" : reason==="I'm a C&I buyer" ? "Book a 60-min energy consult" : "Send message"} {I.arrow()}</button>
+                  <div className="field-l" style={{ marginTop:14 }}>
+                    <label style={{ fontSize:13, fontWeight:600, color:"var(--ink-2)" }}>How can we help?</label>
+                    <textarea rows="3" value={form.message} onChange={set("message")} style={{ ...inputStyle, resize:"vertical" }} placeholder="Tell us about your plant and energy goals"></textarea>
+                  </div>
+                  <button className="btn btn-primary" style={{ width:"100%", marginTop:18 }} onClick={submit}>
+                    {reason==="Investor / analyst" ? "Request the investor deck" : reason==="I'm a C&I buyer" ? "Book a 60-min energy consult" : "Send message"} {I.arrow()}
+                  </button>
                 </div>
               )}
             </div>

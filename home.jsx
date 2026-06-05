@@ -391,7 +391,7 @@ function OneAsk({ nav }) {
           </div>
           <div className="ask-contact">
             <div><div className="k">Call</div><div className="v num">+91 80 41736111</div></div>
-            <div><div className="k">Email</div><div className="v">advisor@integrumenergy.in</div></div>
+            <div><div className="k">Email</div><div className="v">info@integrumenergy.in</div></div>
             <div><div className="k">Registered office</div><div className="v">Bengaluru, Karnataka, India</div></div>
           </div>
         </Reveal>

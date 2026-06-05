@@ -46,7 +46,7 @@ function Dashboard({ nav }) {
   if (!loggedIn) {
     const [h, sub] = titles[mode];
     return (
-      <div className="page-fade lane-accent" style={{ "--p-color":"#004A7A", "--accent":"#004A7A", "--accent-deep":"#14517F", "--accent-soft":"#D6E7F4" }}>
+      <div className="page-fade lane-accent" style={{ "--p-color":"#004A7A" }}>
         <div className="login-wrap">
           <div className="login-aside">
             <PhotoBG src={IMG.solarAerial} overlay="linear-gradient(160deg, rgba(8,23,42,.88), rgba(8,23,42,.82))" pos="center"/>

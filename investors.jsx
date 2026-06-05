@@ -180,7 +180,7 @@ function Investors({ nav }) {
                     <p style={{ color:"#9FB7CF", fontSize:14.5, marginTop:8, position:"relative" }}>Results, filings and the latest deck — straight to your inbox.</p>
                     <input className="ir-input" placeholder="you@fund.com"/>
                     <button className="btn btn-primary" style={{ width:"100%", marginTop:14 }}>Subscribe to IR updates</button>
-                    <button className="btn btn-ghost" style={{ width:"100%", marginTop:10, color:"#fff", borderColor:"rgba(255,255,255,.28)" }}>Download latest investor deck {I.download({width:16,height:16})}</button>
+                    <button className="btn btn-ghost-light" style={{ width:"100%", marginTop:10 }}>Download latest investor deck {I.download({width:16,height:16})}</button>
                   </div>
                 </Reveal>
               </div>
