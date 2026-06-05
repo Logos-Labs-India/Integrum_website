@@ -490,7 +490,7 @@ function Contact({ nav }) {
               <p className="lead">Whether you want a savings estimate, the investor deck, a supply conversation or a role — one form, no runaround.</p>
               <div style={{ marginTop:28, display:"flex", flexDirection:"column", gap:14 }}>
                 <div><div className="t3" style={{ fontSize:12, textTransform:"uppercase", letterSpacing:".08em" }}>Call</div><div className="num" style={{ fontSize:18, fontWeight:600, marginTop:3 }}>+91 80 41736111</div></div>
-                <div><div className="t3" style={{ fontSize:12, textTransform:"uppercase", letterSpacing:".08em" }}>Email</div><div style={{ fontSize:18, fontWeight:600, marginTop:3 }}>hello@integrumenergy.in</div></div>
+                <div><div className="t3" style={{ fontSize:12, textTransform:"uppercase", letterSpacing:".08em" }}>Email</div><div style={{ fontSize:18, fontWeight:600, marginTop:3 }}>info@integrumenergy.in</div></div>
                 <div><div className="t3" style={{ fontSize:12, textTransform:"uppercase", letterSpacing:".08em" }}>Registered office</div><div style={{ fontSize:16, marginTop:3 }}>Bengaluru, Karnataka, India</div></div>
               </div>
             </div>
@@ -527,4 +527,4 @@ function Contact({ nav }) {
 }
 const inputStyle = { width:"100%", padding:"12px 14px", borderRadius:11, border:"1px solid var(--hairline-2)", background:"var(--surface)", color:"var(--ink)", fontFamily:"var(--font-sans)", fontSize:15, outline:"none", marginTop:7 };
 
-Object.assign(window, { CaseStudy, Contact });
+Object.assign(window, { CaseStudy, Contact, CASES });

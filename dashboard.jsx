@@ -3,16 +3,55 @@
    ============================================================ */
 function Dashboard({ nav }) {
   const [loggedIn, setLoggedIn] = useState(false);
-  const [email, setEmail] = useState("");
+  const [mode, setMode] = useState("signin");   // signin | signup | forgot
+  const [form, setForm] = useState({ name:"", company:"", email:"", phone:"", password:"", confirm:"" });
+  const [errors, setErrors] = useState({});
+  const [status, setStatus] = useState(null);    // {type:'success'|'error', msg}
+  const set = (k) => (e) => { setForm(f=>({ ...f, [k]: e.target.value })); setErrors(er=>({ ...er, [k]:null })); };
 
+  const validate = () => {
+    const e = {};
+    if (mode === "signup") {
+      if (!isFilled(form.name)) e.name = "Please enter your name.";
+      if (!isFilled(form.company)) e.company = "Please enter your company.";
+      if (!isPhone(form.phone)) e.phone = "Enter a valid phone number (10–13 digits).";
+    }
+    if (!isEmail(form.email)) e.email = "Enter a valid email address.";
+    if (mode !== "forgot") {
+      if (!isFilled(form.password)) e.password = "Please enter a password.";
+      else if (mode === "signup" && form.password.length < 8) e.password = "Password must be at least 8 characters.";
+    }
+    if (mode === "signup" && form.confirm !== form.password) e.confirm = "Passwords don't match.";
+    return e;
+  };
+  const submit = () => {
+    const e = validate();
+    setErrors(e);
+    if (Object.keys(e).length) { setStatus({ type:"error", msg:"Please fix the highlighted fields and try again." }); return; }
+    setStatus(null);
+    if (mode === "signin") setLoggedIn(true);
+    else if (mode === "signup") { setStatus({ type:"success", msg:"Account created — you can now sign in." }); setMode("signin"); setForm(f=>({ ...f, password:"", confirm:"" })); }
+    else if (mode === "forgot") setStatus({ type:"success", msg:`If an account exists for ${form.email}, a reset link is on its way.` });
+  };
+  const switchMode = (m) => { setMode(m); setErrors({}); setStatus(null); };
+  const titles = {
+    signin: ["Customer login", "Sign in to your Energy Intelligence dashboard."],
+    signup: ["Create your account", "Activate access to your live plant data."],
+    forgot: ["Reset your password", "We'll email you a secure reset link."],
+  };
+
+  if (!loggedIn || mode !== "signin" ? !loggedIn : false) {
+    /* show auth whenever not logged in */
+  }
   if (!loggedIn) {
+    const [h, sub] = titles[mode];
     return (
       <div className="page-fade lane-accent" style={{ "--p-color":"#004A7A", "--accent":"#004A7A", "--accent-deep":"#14517F", "--accent-soft":"#D6E7F4" }}>
         <div className="login-wrap">
           <div className="login-aside">
             <PhotoBG src={IMG.solarAerial} overlay="linear-gradient(160deg, rgba(8,23,42,.88), rgba(8,23,42,.82))" pos="center"/>
             <div style={{ position:"relative" }}>
-              <div className="brand-chip" style={{ alignSelf:"flex-start" }}><img src="assets/integrum-logo.png" alt="Integrum Energy"/></div>
+              <div className="brand-chip" style={{ alignSelf:"flex-start" }}><img src="assets/logo-integrum.svg" alt="Integrum Energy"/></div>
             </div>
             <div style={{ position:"relative" }}>
               <span className="cc-live" style={{ color:"#7FE3C9" }}><span className="pulse-dot"></span> Live across your plants</span>
@@ -26,18 +65,49 @@ function Dashboard({ nav }) {
             </div>
           </div>
           <div className="login-form-wrap">
-            <div className="login-form">
-              <h2 style={{ fontSize:30 }}>Customer login</h2>
-              <p className="muted" style={{ marginTop:8, marginBottom:28 }}>Sign in to your Energy Intelligence dashboard.</p>
-              <div className="field-l"><label>Work email</label><input type="email" placeholder="you@yourplant.com" value={email} onChange={e=>setEmail(e.target.value)}/></div>
-              <div className="field-l"><label>Password</label><input type="password" placeholder="••••••••"/></div>
-              <div className="login-meta">
-                <label style={{ display:"flex", alignItems:"center", gap:8, color:"var(--ink-2)" }}><input type="checkbox" style={{ width:"auto" }}/> Keep me signed in</label>
-                <a className="link-arrow" style={{ fontSize:13.5, cursor:"pointer" }}>Forgot password?</a>
+            <form className="login-form" noValidate onSubmit={(ev)=>{ ev.preventDefault(); submit(); }}>
+              <h2 style={{ fontSize:30 }}>{h}</h2>
+              <p className="muted" style={{ marginTop:8, marginBottom:26 }}>{sub}</p>
+
+              {status && <div className={`form-alert ${status.type}`}>{status.type==="success" ? I.check({width:16,height:16}) : I.x({width:15,height:15})}<span>{status.msg}</span></div>}
+
+              {mode === "signup" && (
+                <React.Fragment>
+                  <div className="field-l"><label>Full name</label><input value={form.name} onChange={set("name")} className={errors.name?"invalid":""} placeholder="Your name"/>{errors.name && <span className="field-err">{errors.name}</span>}</div>
+                  <div className="field-l"><label>Company</label><input value={form.company} onChange={set("company")} className={errors.company?"invalid":""} placeholder="Your company"/>{errors.company && <span className="field-err">{errors.company}</span>}</div>
+                </React.Fragment>
+              )}
+
+              <div className="field-l"><label>Work email</label><input type="email" value={form.email} onChange={set("email")} className={errors.email?"invalid":""} placeholder="you@yourplant.com"/>{errors.email && <span className="field-err">{errors.email}</span>}</div>
+
+              {mode === "signup" && (
+                <div className="field-l"><label>Phone</label><input type="tel" value={form.phone} onChange={set("phone")} className={errors.phone?"invalid":""} placeholder="+91 98765 43210"/>{errors.phone && <span className="field-err">{errors.phone}</span>}</div>
+              )}
+
+              {mode !== "forgot" && (
+                <div className="field-l"><label>Password</label><input type="password" value={form.password} onChange={set("password")} className={errors.password?"invalid":""} placeholder="••••••••"/>{errors.password && <span className="field-err">{errors.password}</span>}</div>
+              )}
+              {mode === "signup" && (
+                <div className="field-l"><label>Confirm password</label><input type="password" value={form.confirm} onChange={set("confirm")} className={errors.confirm?"invalid":""} placeholder="••••••••"/>{errors.confirm && <span className="field-err">{errors.confirm}</span>}</div>
+              )}
+
+              {mode === "signin" && (
+                <div className="login-meta">
+                  <label style={{ display:"flex", alignItems:"center", gap:8, color:"var(--ink-2)" }}><input type="checkbox" style={{ width:"auto" }}/> Keep me signed in</label>
+                  <a className="link-arrow" style={{ fontSize:13.5, cursor:"pointer" }} onClick={()=>switchMode("forgot")}>Forgot password?</a>
+                </div>
+              )}
+
+              <button type="submit" className="btn btn-primary" style={{ width:"100%", marginTop: mode==="signin"?0:8 }}>
+                {mode==="signin" ? "Sign in" : mode==="signup" ? "Create account" : "Send reset link"} {I.arrow()}
+              </button>
+
+              <div style={{ textAlign:"center", marginTop:18, fontSize:13.5, color:"var(--ink-3)" }}>
+                {mode==="signin" && <React.Fragment>First time here? <a className="link-arrow" style={{ fontSize:13.5, display:"inline-flex", cursor:"pointer" }} onClick={()=>switchMode("signup")}>Create an account</a></React.Fragment>}
+                {mode==="signup" && <React.Fragment>Already have an account? <a className="link-arrow" style={{ fontSize:13.5, display:"inline-flex", cursor:"pointer" }} onClick={()=>switchMode("signin")}>Sign in</a></React.Fragment>}
+                {mode==="forgot" && <a className="link-arrow" style={{ fontSize:13.5, display:"inline-flex", cursor:"pointer" }} onClick={()=>switchMode("signin")}>{I.arrow({width:14,height:14,style:{transform:"rotate(180deg)"}})} Back to sign in</a>}
               </div>
-              <button className="btn" style={{ width:"100%", background:"var(--p-customer)", color:"#fff" }} onClick={()=>setLoggedIn(true)}>Sign in {I.arrow()}</button>
-              <div style={{ textAlign:"center", marginTop:18, fontSize:13.5, color:"var(--ink-3)" }}>First-time login? <a className="link-arrow" style={{ fontSize:13.5, display:"inline-flex", cursor:"pointer" }}>Activate your account</a></div>
-            </div>
+            </form>
           </div>
         </div>
       </div>

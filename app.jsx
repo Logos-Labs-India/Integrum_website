@@ -2,15 +2,94 @@
    app.jsx — router shell, nav, footer, mount (loads last)
    ============================================================ */
 const PAGES = {
-  home: Home, cni: CnILane, investors: Investors, dashboard: Dashboard, case: CaseStudy, contact: Contact,
+  home: Home, cni: CnILane, investors: Investors, dashboard: Dashboard, case: CaseStudy, about: About, contact: Contact,
+};
+const PAGE_META = {
+  home:      ["Integrum Energy | Wind + Solar Hybrid Power for Industry in India", "Wind + solar hybrid plants for India's industrial businesses — lower, predictable power costs and a credible path to 100% renewable (RE 100)."],
+  cni:       ["Cut Your Industrial Power Bill — Wind + Solar Hybrid | Integrum Energy", "Hybrid wind + solar, open access, group captive, BESS and EaaS — engineered to take your industrial tariff toward ₹3 per unit."],
+  case:      ["Case Studies — Renewable Power for Steel, Cement & More | Integrum Energy", "Real engagements across steel and cement: from 100% conventional to RE 100, and power cost cut from ₹7 to ₹3 per unit."],
+  about:     ["About Integrum Energy — Our Story, Impact & Leadership", "Integrum Energy harnesses renewable energy for India's industry, opening a ~70 GW hybrid market. Meet our team and our impact."],
+  investors: ["Investors — Snapshot, Financials & Governance | Integrum Energy", "Investor snapshot, financials and governance for Integrum Energy Infrastructure Ltd."],
+  dashboard: ["Energy Intelligence Platform | Integrum Energy", "Track live generation, savings and open-access power across your plants on the Integrum Energy Intelligence platform."],
+  contact:   ["Contact Integrum Energy — Talk to an Energy Advisor", "Talk to an Integrum Energy consultant about cutting your power cost and reaching 100% renewable. Bengaluru, India."],
 };
 const NAV_LINKS = [
   { label:"Solutions", page:"cni" },
   { label:"Platform", page:"dashboard" },
   { label:"Case studies", page:"case" },
   { label:"Investors", page:"investors" },
-  { label:"Company", page:"contact" },
+  { label:"Company", page:"about" },
 ];
+
+/* ---------- global search ---------- */
+function buildSearchIndex() {
+  const base = [
+    { label:"Home", desc:"Overview & live generation", go:"home", kind:"Page" },
+    { label:"Solutions", desc:"Cut your energy bill — hybrid, storage, EaaS", go:"cni", kind:"Page" },
+    { label:"Platform", desc:"Energy Intelligence dashboard", go:"dashboard", kind:"Page" },
+    { label:"Case studies", desc:"Proof across steel, cement & more sectors", go:"case", kind:"Page" },
+    { label:"Investors", desc:"Snapshot, financials & governance", go:"investors", kind:"Page" },
+    { label:"Company", desc:"Our story, impact & leadership", go:"about", kind:"Page" },
+    { label:"Contact an advisor", desc:"Talk to a consultant", go:"contact", kind:"Page" },
+  ];
+  const cases = (window.CASES || []).map(c => ({ label:c.title, desc:c.chip, go:"case/"+c.id, kind:"Case study" }));
+  return base.concat(cases);
+}
+
+function SearchModal({ onClose, nav }) {
+  const [q, setQ] = useState("");
+  const [active, setActive] = useState(0);
+  const inputRef = useRef(null);
+  const index = useMemo(buildSearchIndex, []);
+  const results = useMemo(()=>{
+    const s = q.trim().toLowerCase();
+    if (!s) return index;
+    return index.filter(it => (it.label+" "+it.desc+" "+it.kind).toLowerCase().includes(s));
+  }, [q, index]);
+  useEffect(()=>{ inputRef.current && inputRef.current.focus(); }, []);
+  useEffect(()=>{ setActive(0); }, [q]);
+  useEffect(()=>{
+    const onKey = (e)=>{
+      if (e.key === "Escape") onClose();
+      else if (e.key === "ArrowDown") { e.preventDefault(); setActive(a=>Math.min(a+1, results.length-1)); }
+      else if (e.key === "ArrowUp") { e.preventDefault(); setActive(a=>Math.max(a-1, 0)); }
+      else if (e.key === "Enter" && results[active]) { nav(results[active].go); onClose(); }
+    };
+    window.addEventListener("keydown", onKey);
+    return ()=> window.removeEventListener("keydown", onKey);
+  }, [results, active, onClose, nav]);
+  const go = (it)=>{ nav(it.go); onClose(); };
+  return (
+    <div className="search-overlay" onMouseDown={onClose}>
+      <div className="search-box" onMouseDown={e=>e.stopPropagation()}>
+        <div className="search-head">
+          <span style={{ color:"var(--ink-3)" }}>{I.search()}</span>
+          <input ref={inputRef} value={q} onChange={e=>setQ(e.target.value)} placeholder="Search pages, case studies, sectors…" aria-label="Search"/>
+          <button className="nav-icon" onClick={onClose} aria-label="Close search">{I.x()}</button>
+        </div>
+        <div className="search-results">
+          {results.length === 0 ? (
+            <div className="search-empty">No matches for "{q}". Try "case", "investors" or "savings".</div>
+          ) : results.map((it,i)=>(
+            <div key={it.go+i} className={`search-item ${i===active?"active":""}`} onMouseEnter={()=>setActive(i)} onClick={()=>go(it)}>
+              <span style={{ color:"var(--accent-deep)", display:"grid", placeItems:"center", width:22 }}>{it.kind==="Case study" ? I.doc({width:18,height:18}) : I.compass({width:18,height:18})}</span>
+              <div style={{ minWidth:0 }}>
+                <div style={{ fontWeight:600, fontSize:15, color:"var(--ink)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{it.label}</div>
+                <div style={{ fontSize:13, color:"var(--ink-3)", whiteSpace:"nowrap", overflow:"hidden", textOverflow:"ellipsis" }}>{it.desc}</div>
+              </div>
+              <span className="search-kind">{it.kind}</span>
+            </div>
+          ))}
+        </div>
+        <div className="search-foot">
+          <span><kbd>↑</kbd><kbd>↓</kbd> to navigate</span>
+          <span><kbd>↵</kbd> to open</span>
+          <span><kbd>esc</kbd> to close</span>
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function useTheme() {
   const [theme, setTheme] = useState(()=> localStorage.getItem("ig-theme") || "light");
@@ -21,7 +100,7 @@ function useTheme() {
   return [theme, ()=> setTheme(t=> t==="light"?"dark":"light")];
 }
 
-function Nav({ page, nav, theme, toggleTheme }) {
+function Nav({ page, nav, theme, toggleTheme, onSearch }) {
   const [scrolled, setScrolled] = useState(false);
   const [menu, setMenu] = useState(false);
   useEffect(()=>{
@@ -36,7 +115,7 @@ function Nav({ page, nav, theme, toggleTheme }) {
       <nav className={`nav ${scrolled?"scrolled":""}`}>
         <div className="shell nav-inner">
           <a className="nav-logo" onClick={()=>nav("home")} style={{ cursor:"pointer" }}>
-            <img className="brand-logo" src="assets/integrum-logo.png" alt="Integrum Energy"/>
+            <img className="brand-logo" src="assets/logo-integrum.svg" alt="Integrum Energy"/>
           </a>
           <div className="nav-links">
             {NAV_LINKS.map(l=>(
@@ -44,7 +123,7 @@ function Nav({ page, nav, theme, toggleTheme }) {
             ))}
           </div>
           <div className="nav-right">
-            <button className="nav-icon" title="Search" aria-label="Search">{I.search()}</button>
+            <button className="nav-icon" onClick={onSearch} title="Search (⌘K)" aria-label="Search">{I.search()}</button>
             <button className="nav-icon" onClick={toggleTheme} title="Toggle theme" aria-label="Toggle theme">{theme==="light"?I.moon():I.sun()}</button>
             <a className="nav-textlink" onClick={()=>nav("dashboard")} style={{ cursor:"pointer" }}>Customer login</a>
             <button className="btn btn-primary" onClick={()=>nav("contact")}>Talk to an advisor</button>
@@ -77,7 +156,7 @@ function Footer({ nav }) {
         <div className="footer-grid">
           <div>
             <div className="brand-chip" style={{ marginBottom:16 }}>
-              <img src="assets/integrum-logo.png" alt="Integrum Energy"/>
+              <img src="assets/logo-integrum.svg" alt="Integrum Energy"/>
             </div>
             <p style={{ color:"#8FA8C0", fontSize:14, maxWidth:280, lineHeight:1.55 }}>Integrum Energy Infrastructure Ltd. — hybrid wind + solar plants and lifecycle energy management for India's industrial businesses.</p>
             <div className="footer-badges">
@@ -139,8 +218,29 @@ function App() {
     window.addEventListener("hashchange", onHash);
     return ()=> window.removeEventListener("hashchange", onHash);
   },[]);
+  // per-page SEO: keep <title> + meta description in sync with the route
+  useEffect(()=>{
+    const [title, desc] = PAGE_META[page] || PAGE_META.home;
+    document.title = title;
+    let m = document.querySelector('meta[name="description"]');
+    if (!m) { m = document.createElement("meta"); m.setAttribute("name","description"); document.head.appendChild(m); }
+    m.setAttribute("content", desc);
+    let ogt = document.querySelector('meta[property="og:title"]');
+    if (ogt) ogt.setAttribute("content", title);
+    let ogd = document.querySelector('meta[property="og:description"]');
+    if (ogd) ogd.setAttribute("content", desc);
+  },[page]);
   const Page = PAGES[page] || Home;
   const isDashApp = page === "dashboard";
+  const [searchOpen, setSearchOpen] = useState(false);
+  useEffect(()=>{
+    const onKey = (e)=>{
+      if ((e.metaKey || e.ctrlKey) && e.key.toLowerCase() === "k") { e.preventDefault(); setSearchOpen(o=>!o); }
+      else if (e.key === "/" && !/input|textarea/i.test((e.target.tagName||"")) ) { e.preventDefault(); setSearchOpen(true); }
+    };
+    window.addEventListener("keydown", onKey);
+    return ()=> window.removeEventListener("keydown", onKey);
+  },[]);
 
   const ACCENTS = [
     ["#6D4AFF","#5331E0","#ECE7FF"],  // electric violet
@@ -151,9 +251,10 @@ function App() {
   ];
   return (
     <React.Fragment>
-      <Nav page={page} nav={nav} theme={t.dark?"dark":"light"} toggleTheme={()=>setTweak("dark", !t.dark)}/>
+      <Nav page={page} nav={nav} theme={t.dark?"dark":"light"} toggleTheme={()=>setTweak("dark", !t.dark)} onSearch={()=>setSearchOpen(true)}/>
       <main key={page}><Page nav={nav} sub={route.sub}/></main>
       {!isDashApp && <Footer nav={nav}/>}
+      {searchOpen && <SearchModal nav={nav} onClose={()=>setSearchOpen(false)}/>}
       <TweaksPanel>
         <TweakSection label="Brand accent" />
         <TweakColor label="Accent color" value={t.accent} options={ACCENTS} onChange={(v)=>setTweak("accent", v)} />

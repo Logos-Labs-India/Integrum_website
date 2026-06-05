@@ -69,7 +69,7 @@ function SavingsCalculator({ compact = false, onCase }) {
 
   return (
     <div className="calc">
-      <h3>See your own number in 30 seconds.</h3>
+      <h3>Calculate Your Renewable Energy Savings in 30 Seconds.</h3>
       <p className="calc-sub">Same model we'd run in stage S of SPARK — order-of-magnitude, no email required.</p>
       <div className="calc-fields" style={compact ? null : { gridTemplateColumns: "1fr 1fr" }}>
         <div className="field">
@@ -387,7 +387,7 @@ function OneAsk({ nav }) {
           <h2 style={{ marginTop:16 }}>Tell us your plant's energy bill. We'll tell you what it could be.</h2>
           <div className="ask-actions">
             <button className="btn btn-primary btn-lg" onClick={()=>nav("cni")}>Talk to an energy advisor {I.arrow()}</button>
-            <button className="btn btn-ghost btn-lg" style={{ color:"#fff", borderColor:"rgba(255,255,255,.3)" }} onClick={()=>nav("investors")}>Get the investor deck</button>
+            <button className="btn btn-ghost-light btn-lg" onClick={()=>nav("investors")}>Get the investor deck</button>
           </div>
           <div className="ask-contact">
             <div><div className="k">Call</div><div className="v num">+91 80 41736111</div></div>
